@@ -48,8 +48,7 @@
             implementationClass="dev.vala.jetbrains.highlighting.ValaSyntaxHighlighterFactory"/>
 
         <lang.foldingBuilder language="Vala"
-                             implementationClass="com.redhat.devtools.lsp4ij.features.foldingRange.LSPFoldingRangeBuilder"
-                             order="first"/>
+                             implementationClass="dev.vala.jetbrains.folding.ValaFoldingBuilder"/>
 
         <lang.psiStructureViewFactory language="Vala"
                                       implementationClass="com.redhat.devtools.lsp4ij.features.documentSymbol.LSPDocumentSymbolStructureViewFactory"/>
