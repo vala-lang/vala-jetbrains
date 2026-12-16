@@ -10,6 +10,7 @@ import com.intellij.psi.PsiElement;
 import com.intellij.psi.impl.source.tree.TreeUtil;
 import com.intellij.psi.tree.IElementType;
 import dev.vala.jetbrains.parser.psi.ValaTypes;
+import dev.vala.jetbrains.settings.PluginSettings;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayDeque;
@@ -37,6 +38,10 @@ public class ValaFoldingBuilder extends CustomFoldingBuilder implements DumbAwar
                                             @NotNull PsiElement root,
                                             @NotNull Document document,
                                             boolean quick) {
+        if (!PluginSettings.isCodeFoldingEnabled()) {
+            return;
+        }
+
         Deque<ASTNode> openBraces = new ArrayDeque<>();
 
         for (ASTNode leaf = TreeUtil.findFirstLeaf(root.getNode()); leaf != null; leaf = TreeUtil.nextLeaf(leaf)) {
@@ -81,6 +86,19 @@ public class ValaFoldingBuilder extends CustomFoldingBuilder implements DumbAwar
             return BLOCK_COMMENT_PLACEHOLDER;
         }
         return BRACE_PLACEHOLDER;
+    }
+
+    /**
+     * Disables {@code // region} scanning too when folding is turned off in the plugin settings.
+     */
+    @Override
+    protected boolean isCustomFoldingRoot(@NotNull ASTNode node) {
+        return PluginSettings.isCodeFoldingEnabled() && super.isCustomFoldingRoot(node);
+    }
+
+    @Override
+    protected boolean isCustomFoldingCandidate(@NotNull ASTNode node) {
+        return PluginSettings.isCodeFoldingEnabled() && super.isCustomFoldingCandidate(node);
     }
 
     @Override

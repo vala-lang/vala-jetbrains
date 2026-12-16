@@ -4,6 +4,7 @@ import com.intellij.lang.folding.FoldingDescriptor;
 import com.intellij.lang.folding.LanguageFolding;
 import com.intellij.testFramework.fixtures.BasePlatformTestCase;
 import dev.vala.jetbrains.folding.ValaFoldingBuilder;
+import dev.vala.jetbrains.settings.PluginSettings;
 
 import java.util.Arrays;
 import java.util.List;
@@ -73,6 +74,30 @@ public class ValaFoldingBuilderTest extends BasePlatformTestCase {
 
         assertEquals(1, folds.size());
         assertTrue(folds.get(0).startsWith("{\n"));
+    }
+
+    public void testNoFoldsWhenDisabledInSettings() {
+        // language=Vala
+        String code = """
+            // region Helpers
+            /*
+             * comment
+             */
+            void main () {
+                print ("hi");
+            }
+            // endregion
+            """;
+
+        PluginSettings.State state = PluginSettings.getInstance().getState();
+        assertNotNull(state);
+        state.codeFoldingEnabled = false;
+        try {
+            assertEmpty(foldedTexts(code));
+        } finally {
+            state.codeFoldingEnabled = true;
+        }
+        assertEquals(3, foldedTexts(code).size());
     }
 
     public void testFoldsCustomRegions() {
