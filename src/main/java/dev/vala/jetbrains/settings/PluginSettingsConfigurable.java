@@ -3,6 +3,7 @@ package dev.vala.jetbrains.settings;
 import com.intellij.openapi.options.Configurable;
 import com.intellij.openapi.options.ConfigurationException;
 import com.intellij.openapi.util.NlsContexts;
+import dev.vala.jetbrains.folding.ValaFoldingRefresher;
 import dev.vala.jetbrains.lsp.ValaLanguageServer;
 import org.jetbrains.annotations.Nullable;
 
@@ -67,7 +68,8 @@ public class PluginSettingsConfigurable implements Configurable {
     public boolean isModified() {
         PluginSettings.State state = Objects.requireNonNull(PluginSettings.getInstance().getState());
 
-        return !state.lspServerPath.equals(settingsComponent.getLanguageServerPath());
+        return !state.lspServerPath.equals(settingsComponent.getLanguageServerPath())
+            || state.codeFoldingEnabled != settingsComponent.isCodeFoldingEnabled();
     }
 
     /**
@@ -81,11 +83,19 @@ public class PluginSettingsConfigurable implements Configurable {
     public void apply() throws ConfigurationException {
         PluginSettings.State state = Objects.requireNonNull(PluginSettings.getInstance().getState());
 
-        state.lspServerPath = settingsComponent.getLanguageServerPath();
+        if (state.codeFoldingEnabled != settingsComponent.isCodeFoldingEnabled()) {
+            state.codeFoldingEnabled = settingsComponent.isCodeFoldingEnabled();
+            // Rebuild folds in open Vala editors so the change applies without a restart.
+            ValaFoldingRefresher.refreshOpenEditors();
+        }
 
-        ValaLanguageServer.getInstance().updateCommandLineConfiguration(
-            state.lspServerPath
-        );
+        // Only a language server path change needs the server reconfigured, which prompts for an IDE restart.
+        // Don't prompt when some other setting (such as code folding) is what changed.
+        String newServerPath = settingsComponent.getLanguageServerPath();
+        if (!newServerPath.equals(state.lspServerPath)) {
+            state.lspServerPath = newServerPath;
+            ValaLanguageServer.getInstance().updateCommandLineConfiguration(state.lspServerPath);
+        }
     }
 
     /**
@@ -98,6 +108,7 @@ public class PluginSettingsConfigurable implements Configurable {
         PluginSettings.State state = Objects.requireNonNull(PluginSettings.getInstance().getState());
 
         settingsComponent.setLanguageServerPath(state.lspServerPath);
+        settingsComponent.setCodeFoldingEnabled(state.codeFoldingEnabled);
     }
 
     /**

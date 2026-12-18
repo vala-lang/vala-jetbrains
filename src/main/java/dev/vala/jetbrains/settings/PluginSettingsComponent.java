@@ -4,6 +4,7 @@ import com.intellij.openapi.fileChooser.FileChooserDescriptorFactory;
 import com.intellij.openapi.project.ProjectManager;
 import com.intellij.openapi.ui.TextFieldWithBrowseButton;
 import com.intellij.ui.TitledSeparator;
+import com.intellij.ui.components.JBCheckBox;
 import com.intellij.ui.components.JBLabel;
 import com.intellij.util.ui.FormBuilder;
 import org.jetbrains.annotations.NotNull;
@@ -22,6 +23,10 @@ public class PluginSettingsComponent {
     private final JPanel mainPanel;
     private final TextFieldWithBrowseButton languageServerPathTextField;
     JBLabel languageServerPathLabel = new JBLabel("Language Server Path:");
+    private final JBCheckBox codeFoldingCheckBox = new JBCheckBox(
+        "Enable code folding",
+        PluginSettings.isCodeFoldingEnabled()
+    );
 
 
     /**
@@ -45,6 +50,8 @@ public class PluginSettingsComponent {
         return FormBuilder.createFormBuilder()
             .addComponent(new TitledSeparator("LSP Settings"), 1)
             .addLabeledComponent(languageServerPathLabel, languageServerPathTextField, 1, false)
+            .addComponent(new TitledSeparator("Editor"), 12)
+            .addComponent(codeFoldingCheckBox, 1)
             .addComponentFillVertically(new JPanel(), 0)
             .getPanel();
     }
@@ -110,5 +117,21 @@ public class PluginSettingsComponent {
      */
     public void setLanguageServerPath(@NotNull String path) {
         languageServerPathTextField.setText(path);
+    }
+
+    /**
+     * @return whether the code folding checkbox is selected
+     */
+    public boolean isCodeFoldingEnabled() {
+        return codeFoldingCheckBox.isSelected();
+    }
+
+    /**
+     * Sets the code folding checkbox state.
+     *
+     * @param enabled whether code folding is enabled
+     */
+    public void setCodeFoldingEnabled(boolean enabled) {
+        codeFoldingCheckBox.setSelected(enabled);
     }
 }

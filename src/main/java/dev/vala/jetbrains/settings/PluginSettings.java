@@ -30,6 +30,17 @@ public final class PluginSettings implements PersistentStateComponent<PluginSett
         private DefaultLanguageServerPathProvider defaultLanguageServerPathProvider = DefaultLanguageServerPathProvider.getInstance();
         @NonNls
         public String lspServerPath = defaultLanguageServerPathProvider.getCommandLineOSConfiguration();
+
+        /** Whether Vala files get code folding regions (brace blocks, block comments, custom regions). */
+        public boolean codeFoldingEnabled = true;
+    }
+
+    /**
+     * @return true if code folding is enabled for Vala files
+     */
+    public static boolean isCodeFoldingEnabled() {
+        State state = getInstance().getState();
+        return state == null || state.codeFoldingEnabled;
     }
 
     private State pluginState = new State();
